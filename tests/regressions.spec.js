@@ -1,4 +1,4 @@
-const {test,expect,watch,tap,read,until,moveIn}=require('./helpers')
+const {test,expect,watch,tap,drag,read,until,moveIn}=require('./helpers')
 
 test('本地存档损坏后，新进度仍能保存',async({page})=>{
  await page.goto('./')
@@ -41,4 +41,26 @@ test('其他标签页写入损坏的存档时忽略它',async({page})=>{
   for(const newValue of ['{bad','null','{"stage":"??"}'])window.dispatchEvent(new StorageEvent('storage',{key:SLOT,newValue}))
  })
  expect(await read(page,'g.stage')).toBe('live')
+})
+
+test('小冻被频繁拎动后会生气，十分钟后消气',async({page})=>{
+ await page.clock.install()
+ await moveIn(page,'g.moves=Array(15).fill(Date.now())')
+ for(let i=0;i<6&&!await read(page,'g.refuses');i++){
+  await page.clock.runFor(1000)
+  await drag(page,await read(page,'[pet.x,pet.y-13]'),i%2?[239,262]:[300,345])
+ }
+ expect(await read(page,'g.refuses')).toBe(true)
+ await page.clock.fastForward(9*60000)
+ await page.clock.runFor(500)
+ expect(await read(page,'g.refuses')).toBe(true)
+ await page.clock.fastForward(65000)
+ await page.clock.runFor(500)
+ expect(await read(page,'[g.refuses,g.moves.length,JSON.parse(localStorage.getItem(SLOT)).refuses]')).toEqual([false,0,false])
+})
+
+test('旧存档里一直在生气的小冻会消气',async({page})=>{
+ await moveIn(page,'g.refuses=true;delete g.refusedAt')
+ await page.reload()
+ await until(page,'g.refuses').toBe(false)
 })

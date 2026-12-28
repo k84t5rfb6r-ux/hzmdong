@@ -107,6 +107,7 @@ function tickLife(g,ms,where){
  if(g.stage==='gone')finishCooking(g,ms)
  if(g.stage!=='live')return;
  expirePricks(g,ms)
+ calmDown(g,ms)
  let neglected=Math.min(g.meal,g.drink)+3*DAY;
  let sickDeath=g.ill&&g.until-g.ill>3*DAY?g.ill+3*DAY:Infinity;
  let cooked=g.heatAt?g.heatAt+HEAT:Infinity,deadline=Math.min(neglected,sickDeath,cooked);
@@ -124,8 +125,12 @@ function resistance(g,ms){
 function disturb(g,ms){
  if(g.stage!=='live'||g.refuses)return false;
  g.moves=recent(g,ms);g.moves.push(ms);
- if(g.moves.length>=resistance(g,ms))g.refuses=true;
+ if(g.moves.length>=resistance(g,ms)){g.refuses=true;g.refusedAt=ms}
  return g.refuses
+}
+function calmDown(g,ms){
+ // Older rooms have no time for the quarrel, so they are forgiven at once.
+ if(g.refuses&&!(ms>=g.refusedAt&&ms-g.refusedAt<SULK)){g.refuses=false;g.refusedAt=null;g.moves=[]}
 }
 // Things the player does with a companion become more familiar when it is alone.
 function rememberPlay(g,k){

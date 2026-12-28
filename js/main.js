@@ -2,11 +2,11 @@
 'use strict'
 function check(){
  miniClosed()
- let [old,day,cooked,wasIll,baking,priorPricks]=[g.stage,g.day,g.pan,g.ill,g.bake,g.pricks];
+ let [old,day,cooked,wasIll,baking,priorPricks,sulking]=[g.stage,g.day,g.pan,g.ill,g.bake,g.pricks,g.refuses];
  tickLife(g,now,pet.hidden?[166,243]:[round(pet.x),round(pet.y)])
  if(old!==g.stage)endLife(now-g.death<2500)
  wakeOnTime()
- if(g.day!==day||g.pan!==cooked||g.ill!==wasIll||baking!==g.bake||g.pricks!==priorPricks){
+ if(g.day!==day||g.pan!==cooked||g.ill!==wasIll||baking!==g.bake||g.pricks!==priorPricks||g.refuses!==sulking){
   if(cooked!==g.pan&&!g.fry){hot(false);sound('plop');flare(238,128,'steam',6)}
   if(baking>0&&g.bake===0){sound('chime');flare(240,185,'steam',6)}
   if(day!==g.day){if(baskets.includes(carry))carry=null;if(drag&&baskets.includes(drag.k))drag=null}

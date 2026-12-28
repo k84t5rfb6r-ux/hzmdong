@@ -22,3 +22,5 @@ const FOCUS=25*60000,BREAK=5*60000,HEAT=60000;
 const SHELF_POS=[180,231],SECOND_POS=[205,218],SINK_POS=[164,165]
 const dishes=['plate','plate2']
 const KNIFE_GAP=60000
+// How long the jelly refuses to play after being moved around too much.
+const SULK=10*60000
