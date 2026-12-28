@@ -30,10 +30,14 @@ function sketchpad(s){
  for(let i=-11;i<=11;i+=5)box(x+i,y-27,2,6,'a68b6b','785d49',1)
  if(subject){
   const rows=round(23*cap(s.canvas.progress)), save=[]
-  const from=round(x+ox-15),base=round(y+oy-18)
-  for(let j=rows;j<24;j++)save.push(pixels.slice((base+j)*W+from,(base+j)*W+from+31))
+  // The book can be dragged past the edge of the canvas. Only keep what is on it.
+  const left=round(x+ox-15),base=round(y+oy-18),from=cap(left,0,W),to=cap(left+31,0,W)
+  for(let j=max(rows,-base);j<min(24,H-base);j++){
+   const at=(base+j)*W
+   save.push([pixels.slice(at+from,at+to),at+from])
+  }
   miniArt(subject,x,y+2)
-  for(let j=rows;j<24;j++)pixels.set(save[j-rows],(base+j)*W+from)
+  for(const [row,at] of save)pixels.set(row,at)
  }
  if(!active)littlePencil(x-16,y+5,x-21,y-13)
 }

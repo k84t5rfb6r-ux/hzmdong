@@ -99,8 +99,8 @@ function initial(){
 function save(g){
  let raw=JSON.stringify(g);
  try{
-  // A damaged save must not stop every later save.
-  let p=null;try{p=JSON.parse(localStorage.getItem(SLOT))}catch{}
+  // A save that cannot be loaded must not stop every later save.
+  const p=parseHouse(localStorage.getItem(SLOT))
   if(p&&((p.generation||0)>(g.generation||0)||((p.generation||0)===(g.generation||0)&&p.stage==='gone'&&g.stage!=='gone')))return
   localStorage.setItem(SLOT,raw)
  }catch{}

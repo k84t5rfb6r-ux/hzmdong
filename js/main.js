@@ -60,7 +60,7 @@ function syncHouse(next){
  const prior=anchor&&loc(anchor).join()
  let before=g.stage,gen=g.generation
  if(next.generation<gen||next.generation===gen&&before==='gone'&&next.stage!=='gone')return
- let onHeat=!!g.heatAt,wasCook=g.pan,oldNap=g.napUntil;
+ let onHeat=!!g.heatAt,wasCook=g.pan,wasFrying=g.fry>0,oldNap=g.napUntil;
  if(next.lightDial!==g.lightDial){dialTween=null;skyLast=-5000}
  // A second window may have eaten or replaced the serving during a drag.
  for(const k of [drag?.k,carry]){
@@ -79,7 +79,7 @@ function syncHouse(next){
   if(g.napUntil){settle('sleep',true);pet.talk=pet.jump=pet.smile=0}
   else if(pet.at==='sleep')settle('bed',true)
  }
- if(onHeat&&!g.heatAt||wasCook!==g.pan&&!g.fry)hot(false)
+ if(onHeat&&!g.heatAt||wasCook!==g.pan&&!g.fry||wasFrying&&g.fry<=0)hot(false)
  if(g.fry>0&&!room.stove)hot(true)
  checkWaterTarget()
  if(g.heatAt&&!onHeat){stopActivity();settle('pan',true);hot(true)}

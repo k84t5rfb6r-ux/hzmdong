@@ -10,6 +10,8 @@ function beginSound(){
  if(!ctx)try{
  let AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();master=ctx.createGain();master.gain.value=.38;master.connect(ctx.destination);
  let echo=ctx.createDelay(),gain=ctx.createGain();echo.delayTime.value=.137;gain.gain.value=.14;master.connect(echo);echo.connect(gain);gain.connect(ctx.destination)
+ // The stove may already be on after a reload, before any sound was allowed.
+ if(room.stove)flowSound('sizzle',3850)
  }catch{}
  if(ctx?.state==='suspended')ctx.resume().catch(()=>{});
  if(g.music&&music.paused&&!document.hidden)music.play().catch(()=>{})
