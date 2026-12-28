@@ -23,10 +23,10 @@ function check(){
  }
  if(room.unmaking&&t-room.unmaking>=2300&&room.tap&&g.rinsing)flush()
 }
-let last=-1000,lastCheck=-1000,paused=0,appAway=false
+let last=-1000,lastCheck=-1000,paused=0
 function loop(frame){
  t=frame;now=Date.now();requestAnimationFrame(loop)
- if(appAway||document.hidden||t-last<(drag||dialTween||room.curtain!==(g.blind?1:0)||pet.move||pet.jump>t||room.volley||pet.talk>t||t-pouring<830||t-melt<1500||burst.length?32:68))return
+ if(document.hidden||t-last<(drag||dialTween||room.curtain!==(g.blind?1:0)||pet.move||pet.jump>t||room.volley||pet.talk>t||t-pouring<830||t-melt<1500||burst.length?32:68))return
  last=t;
  if(t-lastCheck>220){check();lastCheck=t}
  if(room.wet&&t-room.rub>360){room.rub=t;flare(...off('tub',54,279),'bubble',3)}
@@ -35,7 +35,7 @@ function loop(frame){
 }
 function resume(){
  now=Date.now();t=performance.now()
- if(document.hidden||appAway){
+ if(document.hidden){
   hideName();if(!paused)paused=now;music.pause();drag=null;fingers.clear();pinch=null;
   for(let k of runningSounds.keys())stopSound(k)
   return

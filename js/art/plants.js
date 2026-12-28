@@ -11,8 +11,3 @@ function plant(x,y,s=1,fl=false,p=cream){
  let k=0;for(let [i,j] of [[-8,-14],[4,-17],[12,-10],[-14,-7],[-4,-10],[7,-7],[-10,1],[3,-5],[10,1]])leafShape(x+(k++%3-1)*2,y-h,(i*s),j*s,k%2?undefined:['40755a','63a360','a8d762','e7f99a']);
  if(fl)for(let [i,j] of [[-7,-14],[5,-19],[9,-10]])blossom(x+i*s,y-h+j*s,2)
 }
-function vine(x,y,n=3,time=0){
- for(let k=0;k<n;k++){let len=3+(k*3)%5;let X=x+7*k;
- for(let j=0;j<len;j++){let dx=round(1.7*sin(j*2.3+k+time*.0006));ln(X,y+5*j,X+dx,y+5*j+5,deep);
- let d=(j+k)%2?-1:1;leafShape(X,y+5*j,d*(j%2?5:6)+dx,6);X+=dx}}
-}

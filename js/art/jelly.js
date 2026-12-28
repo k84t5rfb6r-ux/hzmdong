@@ -79,7 +79,7 @@ function puddle(x,y,j,a=1){
 function mold(x,y,j,t,filled=false,ready=false,level=filled?1:0){
  x=round(x);y=round(y);
  // Same ear gap and rounded cheeks as the pet, seen from slightly above.
- const [ol,shade,main,shine,lit]=tinted(j);
+ const [,shade,main,shine,lit]=tinted(j);
  function shell(rx,top,depth,border,paint){
   function profile(row){
    if(row<0||row>=depth)return [0,rx+1];

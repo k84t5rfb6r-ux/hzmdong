@@ -24,8 +24,8 @@ function scheduleBell(){
  const due=g.study.start+FOCUS+(g.study.rest?BREAK:0)
  alarmHandle=setTimeout(()=>{
   now=Date.now();t=performance.now()
-  if(document.hidden||appAway){
-   if(appAway||!ctx||ctx.state!=='running')return
+  if(document.hidden){
+   if(!ctx||ctx.state!=='running')return
    if(advanceStudy(g,now)){ringBell(!g.study);save(g);room.bellPending=true}
   }else studyTick()
   scheduleBell()

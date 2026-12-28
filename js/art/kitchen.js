@@ -95,7 +95,6 @@ function pan(x,y,k,t){
  if(k){if(k==='egg'){E(x,y-2,10,4,'dbcba0','d49c5c');E(x-1,y-4,4,3,'ec9b27');R(x-3,y-5,2,1,white)}else snack(x,y-1,k,.78,t);if(k==='egg')for(let i=0;i<4;i++)dot(x+round(sin(i+t/170)*12),y+sin(t/190+i)*4,white)}
 }
 function refrigerator(s,t){
- let x=80,y=195;
  // The centre line of the bathroom wall is u=196. Keep even the
  // feathered outer edge of the contact shadow inside the kitchen.
  for(let d=3;d>=1;d--){

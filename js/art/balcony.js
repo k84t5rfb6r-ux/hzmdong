@@ -1,7 +1,7 @@
 // 阳台：栏杆、盆栽、画本、风铃
 'use strict'
 // Shared isometric coordinates keep all four spaces on a single, draggable floor.
-const blues=['ebffff','86bfc4','b7e1de','638e98'],terra=['ffd69b','c77751','ef9565','995441'];
+const terra=['ffd69b','c77751','ef9565','995441'];
 // Rail endpoints are the centres of posts. Each corner has just one solid post.
 // Beams end within the post and balusters stay between the sill and the handrail.
 function railPost(u,v,height=24){
@@ -94,15 +94,6 @@ function balcony(s,t,ms){
   T(156,v,148,12,1,v%24===4?'eab282':'ecb98a','bb7d59');L([157,v+1,1],[303,v+1,1],'ffdaa1')
   for(let u=170;u<298;u+=27)L([u,v+4,1],[u+9,v+4,1],'efca9d')
  }
-
- if(!s.sortedPorch)porchStillLife(s,t)
-}
-function porchStillLife(s,t){
- if(!s.noPlant)balconyHerb(146,384-(s.pot?2:0))
- daisyPot(301,386,s,t);rainOnPot('daisy',301,386,s.lastDaisy)
- sketchpad(s)
- // The soft ball is always safe to return.
- if(!s.noBall&&!s.volley){shadow(271,406,11,4);ball(271,406)}
 }
 function frontGarden(t,s){
  B(160,297,4,4,0,83,wood);B(274,297,5,4,0,76,wood)

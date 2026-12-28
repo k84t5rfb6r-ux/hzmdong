@@ -261,15 +261,14 @@ function redraw(){
  room.curtainAt=t
  room.curtain=room.curtain<goal?min(goal,room.curtain+step):max(goal,room.curtain-step)
  const exchange=drag?.moved?exchangeAt(drag.k,...mouse):null
- const state={...g,exchange,furn:exchange?{...g.furn,lamp:exchange.lamp}:g.furn,sortedPorch:true,scale:screenScale,curtain:room.curtain,tap:room.tap,wet:room.wet,cal:room.cal>t?round(sin((room.cal-t)/95)*4):0,wiggle:room.wiggle>t,cab:room.cab,
+ const state={...g,exchange,furn:exchange?{...g.furn,lamp:exchange.lamp}:g.furn,scale:screenScale,curtain:room.curtain,tap:room.tap,wet:room.wet,cal:room.cal>t?round(sin((room.cal-t)/95)*4):0,wiggle:room.wiggle>t,cab:room.cab,
  glassOnShelf:!g.tumbler.sink&&!isHeld('glass'),glassLevel:g.tumbler.full?1:0,
- fluff:room.fluff||0,paperAvailable:live()&&g.lastNote<calendarKey(now),drawer:room.drawer,pillow:drag?.moved&&drag.k==='pillow'?pillowTarget(...mouse,drag):g.pillowInside,letter:availableLetter(),roll:0,pot:room.pot>t,ring:room.ring>t,
+ fluff:room.fluff||0,paperAvailable:live()&&g.lastNote<calendarKey(now),drawer:room.drawer,pillow:drag?.moved&&drag.k==='pillow'?pillowTarget(...mouse,drag):g.pillowInside,letter:availableLetter(),pot:room.pot>t,ring:room.ring>t,
  docked:room.docked,dockedAt:room.dockedAt,noCloth:isHeld('cloth')||room.dry>t&&room.fabric==='cloth',noCoral:isHeld('coral')||room.dry>t&&room.fabric==='coral',soap:t<room.soapAt?room.soap:-1,eggHeld:drag?.moved?drag.k:carry,bakedHeld:isHeld('baked'),pan:isHeld('fried')?'':g.pan,
- booksGone:shelfBooks.map(k=>isHeld(k)||reading(k)),noPan:isHeld('pan'),noKnife:isHeld('knife'),noBook:isHeld('book')||pet.at==='read'&&!pet.move,noRadio:!!exchange||isHeld('radio'),noBall:isHeld('ball'),noDuck:isHeld('duck'),noPlant:isHeld('potted'),
+ booksGone:shelfBooks.map(k=>isHeld(k)||reading(k)),noPan:isHeld('pan'),noKnife:isHeld('knife'),noRadio:!!exchange||isHeld('radio'),noBall:isHeld('ball'),noDuck:isHeld('duck'),noPlant:isHeld('potted'),
  hot:!!g.heatAt||room.stove,chill:g.stage==='start'&&g.since,
  volley:room.volley,lastDaisy:room.lastDaisy,bloom:room.bloom||t-room.lastDaisy>430&&t-room.lastDaisy<6000,breeze:room.breeze,
- timer:{...focusPhase(g,now),pulse:g.study?(now-g.study.start)%60000/60000:0,bell:max(0,room.bell-t)},sketch:{active:live()&&!pet.move&&pet.at==='draw'&&room.running==='draw'},
- closed:panel==='fridge'};
+ timer:{...focusPhase(g,now),pulse:g.study?(now-g.study.start)%60000/60000:0,bell:max(0,room.bell-t)},sketch:{active:live()&&!pet.move&&pet.at==='draw'&&room.running==='draw'}};
  roomArt(state,t,now,age(g,now),{post:actorLayer,inside:drawerPlates,lifted:carriedLayer},particles,g.stage!=='gone')
  if(panel){
   veiling(panel==='fridge'?.34:.51);pixels=modal;ox=oy=0;modal.fill(0)

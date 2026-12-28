@@ -65,7 +65,7 @@ function B(u,v,w,d,z,h,p=wood,b=0){
 function cyl(x,y,a,b,h,p=cream){
  E(x,y,a,b,p[1],p[3]);R(x-a,y-h,2*a+1,h,p[3]);R(x-a+1,y-h,a*2-1,h,p[1]);R(x-a+2,y-h,round(a*1.34),h,p[2]);E(x-1,y-1,a-2,b-1,p[2]);E(x,y-h,a,b,p[0],p[3])
 }
-const gold='efae53',leaf='54815d',deep='396959',pale='d1ed86';
+const leaf='54815d',deep='396959';
 function star(x,y,s=2,c=white){ln(x-s,y,x+s,y,c);ln(x,y-s,x,y+s,c);if(s>=3)R(x-1,y-1,3,3,c)}
 const digits=["75557","26227","71747","71717","55711","74717","74757","71111","75757","75717"];
 function num(x,y,n,c,s=1,tilt=0){let a=String(n);x-=round(((a.length*4-1)*s)/2);for(let i=0;i<a.length;i++)for(let j=0;j<5;j++)for(let k=0;k<3;k++)if(Number(digits[+a[i]][j])&(4>>k))R(x+(4*i+k)*s,y+j*s+round((i*4+k)*tilt*s),s,s,c)}

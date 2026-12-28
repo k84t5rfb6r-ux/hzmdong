@@ -17,7 +17,7 @@ function tagPosition(x,y,u,w,h){
  return {left,top,width,height,under,tip:round(cap((x-left)/u,9,53))}
 }
 function paintTag(el,pos,u){
- const {width,height,under,tip}=pos
+ const {under,tip}=pos
  const key=[g.name,g.gender,u,under,tip].join('|')
  if(el._key===key)return
  el._key=key
@@ -69,7 +69,7 @@ function hideName(){
  if(nameTag._key){nameTag.width=1;nameTag._key=''}
 }
 function canShowName(inFridge){
- return isNamed()&&!away&&!appAway&&!document.hidden&&(inFridge?panel==='fridge'&&pet.hidden:!panel&&!pet.hidden)
+ return isNamed()&&!away&&!document.hidden&&(inFridge?panel==='fridge'&&pet.hidden:!panel&&!pet.hidden)
 }
 function revealHold(d,ms){
  if(!d||!d.forName||d.moved||d.pan||d.revealed||ms-d.started<TAG_HOLD||!canShowName(d.k==='peek'))return

@@ -5,9 +5,9 @@ function show(p){
  const switching=p!==panel
  if(switching)hideName()
  if(panel==='calendar'&&switching)room.cal=0
- panel=p;modeStart=t;skyLast=-5000;
+ panel=p;skyLast=-5000;
  form.hidden=p!=='name';answer.hidden=p!=='reply';
- if(p==='name'){given.value='';birthAt=t;}
+ if(p==='name')given.value=''
  if(p==='reply'){document.querySelector('#answer span').textContent=answers[g.letters[0].id];readAt=t}
  if(!p){document.querySelector('#answer span').textContent='';given.blur()}
  // Present each new panel and its veil together, independent of the animation throttle.

@@ -6,7 +6,7 @@ const miniKinds=['opening','pip','popup','inline']
 function backHome(close=true){
  
  if(!away)return
- const prev=away,mini=windowPet
+ const mini=windowPet
  
  ++trip;away=null;windowPet=null
  if(tearDown){tearDown();tearDown=null}

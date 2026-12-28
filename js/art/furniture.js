@@ -23,7 +23,7 @@ function desk(s,t){
  let [x,y]=P(44+d,70,28);E(x,y,3,2,'a56a3e','734930');R(x-1,y-1,3,1,'ffe2a6')
  // books, pen cup and a soft lamp
  for(let i=0;i<4;i++){
- if(s.booksGone?.[i]||i===1&&!s.booksGone&&s.noBook)continue;
+ if(s.booksGone[i])continue;
  let h=[14,17,13,16][i];B(8,36+i*5,13,5,38,h,['fff9db',['7fb39b','dc805e','e9b756','92b9c3'][i],'c99669','805849'])
  side(21,37+i*5,3,41,1,'fff1c5')}
  let X=270,Y=157;cyl(X,Y+3,5,3,9,cream)
