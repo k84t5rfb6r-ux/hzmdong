@@ -1,4 +1,5 @@
 // 食材与成品菜，以及它们在盘子和烤箱里的样子
+'use strict'
 // Each baked dish has its own silhouette. The oven, plate, drawing pad and
 // loose meals all go through snack(), including when a recipe is scaled down.
 const bakedPixels={

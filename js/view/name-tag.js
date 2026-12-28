@@ -1,4 +1,5 @@
 // 长按显示的名牌
+'use strict'
 // Hold until the name bubble appears.
 const TAG_HOLD=5000, TAG_LINGER=3000
 const genderGlyph=[

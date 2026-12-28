@@ -1,4 +1,5 @@
 // 点按时：每个物件的反应
+'use strict'
 function press(k,x,y){
  if(panel==='fridge'){
  if(t-pouring<700)return;

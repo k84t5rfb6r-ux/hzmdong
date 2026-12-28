@@ -1,4 +1,5 @@
 // 存档：新建、读取、迁移旧版本、写回 localStorage
+'use strict'
 function fresh(){
  return house({stage:'start',hue:Math.floor(Math.random()*jellyPalettes.length),tray:false,cup:false,filled:false,elapsed:0,since:0,
  day:0,stock:{},pan:'',fry:0,meal:0,drink:0,bath:0,ill:0,until:0,death:0,sleepAt:0,wakeAt:0,
@@ -77,17 +78,30 @@ function pantry(g){
   g.kitchen22=true
  }
 }
+// Returns null when the text is damaged or is not one of our rooms.
+function parseHouse(raw){
+ try{
+  const g=JSON.parse(raw)
+  return ['start','name','live','gone'].includes(g?.stage)?house(g):null
+ }catch{return null}
+}
+function stored(){
+ for(const key of [SLOT,LEGACY_SLOT]){
+  let raw;try{raw=localStorage.getItem(key)}catch{return null}
+  const g=raw?parseHouse(raw):null
+  if(g)return g
+ }
+ return null
+}
 function initial(){
- let raw;try{raw=localStorage.getItem(SLOT)||localStorage.getItem(LEGACY_SLOT);if(raw){let g=JSON.parse(raw);if(['start','name','live','gone'].includes(g.stage))return house(g)}}catch{}
- return fresh()
+ return stored()||fresh()
 }
 function save(g){
  let raw=JSON.stringify(g);
  try{
-  const prior=localStorage.getItem(SLOT);
-  if(prior){let p=JSON.parse(prior);
-   if((p.generation||0)>(g.generation||0)||((p.generation||0)===(g.generation||0)&&p.stage==='gone'&&g.stage!=='gone'))return
-  }
+  // A damaged save must not stop every later save.
+  let p=null;try{p=JSON.parse(localStorage.getItem(SLOT))}catch{}
+  if(p&&((p.generation||0)>(g.generation||0)||((p.generation||0)===(g.generation||0)&&p.stage==='gone'&&g.stage!=='gone')))return
   localStorage.setItem(SLOT,raw)
  }catch{}
 }

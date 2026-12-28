@@ -1,4 +1,5 @@
 // 阳台：栏杆、盆栽、画本、风铃
+'use strict'
 // Shared isometric coordinates keep all four spaces on a single, draggable floor.
 const blues=['ebffff','86bfc4','b7e1de','638e98'],terra=['ffd69b','c77751','ef9565','995441'];
 // Rail endpoints are the centres of posts. Each corner has just one solid post.

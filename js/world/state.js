@@ -1,4 +1,5 @@
 // 运行时状态：g 是存档，room / pet / drag 等只活在当前页面。全局变量集中在这里
+'use strict'
 const $=id=>document.getElementById(id),canvas=$('home'),context=canvas.getContext('2d'),frameData=new ImageData(new Uint8ClampedArray(world.buffer),W,H),sky=$('sky'),bg=sky.getContext('2d'),main=document.querySelector('main'),form=$('name'),given=$('given'),answer=$('answer'),paperView=$('paperView'),paperCtx=paperView.getContext('2d'),overlayData=new ImageData(new Uint8ClampedArray(modal.buffer),W,H);
 let g=initial(),now=Date.now(),t=performance.now(),panel='',drag=null,mouse=[-100,-100],zoom=1,screenScale=1,skyLast=-5000,modeStart=0;
 const currentHue=()=>g.hue,rand=(a,b)=>a+(b-a)*Math.random(),dist=(x,y,a,b)=>Math.hypot(x-a,y-b);

@@ -1,4 +1,5 @@
 // 视口、缩放、天空与粒子
+'use strict'
 let viewX=0,viewY=0,fit=1,modalScale=1,centerY=0;
 function camera(){
  let w=window.innerWidth,h=window.innerHeight;

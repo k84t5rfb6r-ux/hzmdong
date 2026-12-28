@@ -1,4 +1,5 @@
 // 小冻的行为：去处、移动、活动、作息循环
+'use strict'
 function snuggle(){
  stopActivity();pet.move=null;pet.arc=pet.jump=pet.smile=pet.talk=pet.lines=0
  room.fluff=t+500

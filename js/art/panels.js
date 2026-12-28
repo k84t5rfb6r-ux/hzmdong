@@ -1,4 +1,5 @@
 // 全屏面板的画面：冰箱内部、信纸、起名牌、日历
+'use strict'
 const fridgeSlots=[['solid',120,207],['veg',174,207],['loaf',228,207],['fruit',142,259],['liquid',211,259]]
 function openFridge(x,y,g,m,t){
  // Cutaway with a pull-out work board. The shelves serve as the interaction surfaces.

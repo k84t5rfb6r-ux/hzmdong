@@ -1,4 +1,5 @@
 // 每帧合成整个房间：层次、手持物、预览
+'use strict'
 function roomArt(s,t,ms,days,visit,after,living=true){
  world.fill(0);ox=100;oy=8;pixels=world
  const sunState=roomLight(ms,s),{night}=sunState

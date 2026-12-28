@@ -1,4 +1,5 @@
 // 指针手势：按下、拖动、抬起、双指缩放
+'use strict'
 const fingers=new Map()
 let pinch=null;
 function gesture(){

@@ -1,4 +1,5 @@
 // 读档后修正放不下或够不着的物件
+'use strict'
 // Return displaced objects one time only, without changing their contents.
 function reconcileFixtures(){
  const moved=restoredHomes.delete(g),limited=restoredShelf.delete(g)

@@ -1,4 +1,5 @@
 // 植物与小装饰
+'use strict'
 function blossom(x,y,r=2,c=white){for(let i=0;i<5;i++){let a=i*TAU/5-PI/2;E(x+r*cos(a),y+r*sin(a),round(r*.65),round(r*.65),c)}E(x,y,round(r*.55),round(r*.55),'f4b645')}
 function leafShape(x,y,a,b,p=['365f59','55945e','94c763','ceea80']){
  let X=x+a,Y=y+b,n=Math.sqrt(a*a+b*b),m=max(.22,2.8/n)

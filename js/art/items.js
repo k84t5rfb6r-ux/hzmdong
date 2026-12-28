@@ -1,4 +1,5 @@
 // 可以拿起来的小物件：杯子、盘子、书、毛巾、番茄钟等
+'use strict'
 function envelope(x,y,s=1){
  let w=round(32*s),h=round(21*s);x-=round(w/2);y-=round(h/2);
  box(x,y,w,h,'fff6d7','896451',2)

@@ -1,4 +1,5 @@
 // 把小冻画进房间
+'use strict'
 function appearance(){
  if(listening())return {hue:g.hue,dirt:darkness(g,now),look:0,mood:0,blink:false,ear:0,squash:.04*sin(t/800)}
  let asleep=pet.at==='sleep'&&!pet.move,sick=ill(g,now),jump=max(0,pet.jump-t);

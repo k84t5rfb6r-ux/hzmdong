@@ -1,4 +1,5 @@
 // 家具的坐标、占地、碰撞与摆放，台灯与音箱互换
+'use strict'
 // The anchor is always the contact point on a support. Art, hit testing,
 // attachments, lamps and the animal's action targets use this same coordinate.
 const homes={bed:[450,298],tub:[53,289],rug:[337,323],porch:[233,390],mat:[107,345],

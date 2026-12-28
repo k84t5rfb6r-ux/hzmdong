@@ -1,4 +1,5 @@
 // 像素画布与基础绘图原语：点、线、多边形、等距投影，以及共用配色
+'use strict'
 // Drawing surface. One game pixel is indivisible, including lighting and silhouettes.
 const W=664,H=504,CX=232,CY=157,round=Math.round,abs=Math.abs,max=Math.max,min=Math.min,floor=Math.floor,sin=Math.sin,cos=Math.cos,PI=Math.PI,TAU=2*PI;
 const cap=(x,lo=0,hi=1)=>min(hi,max(lo,x)), rng=n=>{let x=n|0;return ()=>((x=Math.imul(1664525,x)+1013904223>>>0)/4294967296)};

@@ -1,4 +1,5 @@
 // 洗澡、挪窝、生命终结与重新开始
+'use strict'
 function endLife(animate=true){
  hideName()
  if(away)backHome()
@@ -6,7 +7,7 @@ function endLife(animate=true){
  pet.smile=0
  let [x,y]=dropPoint()
  room.wet=false;room.stove=false;room.rinse=0;room.running='';room.volley=null;room.mealMove=false;
- stopSound('shower');hot(false);faucet(false);pet.hidden=false;pet.move=null;pet.jump=0;pet.at='';melt=animate?t:t-1300;drag=carry=null;
+ stopSound('shower');hot(g.fry>0);faucet(false);pet.hidden=false;pet.move=null;pet.jump=0;pet.at='';melt=animate?t:t-1300;drag=carry=null;
  show('');save(g);if(animate){sound('melt');flare(x,y,'drop',12)}
 }
 function spill(x,y){

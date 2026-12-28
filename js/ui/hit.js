@@ -1,4 +1,5 @@
 // 点到了什么：把坐标换算成物件名
+'use strict'
 function carryPoint(){
  if(fromDish(carry))return pointOf(fromDish(carry))
  if(eggs.includes(carry))return g.layout[carry]||eggSpot(eggs.indexOf(carry))

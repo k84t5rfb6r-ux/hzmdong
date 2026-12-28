@@ -1,4 +1,5 @@
 // 起居区家具：地毯、书桌、椅子、床头柜、软窝
+'use strict'
 function rug(){
  let x=232,y=271;
  shadow(x,y+3,70,35)

@@ -1,4 +1,5 @@
 // 小冻本体、融化后的水滩和制冰模具
+'use strict'
 const jellyPalettes=[
  ['286e62','3cae82','81e399','b0f8ac','e3ffa8','145f57'],
  ['744256','cd6882','ffa0aa','ffbfbd','ffdfaf','8a405a'],

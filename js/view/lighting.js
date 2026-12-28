@@ -1,4 +1,5 @@
 // 昼夜光照与墙上的光线拨杆
+'use strict'
 // The apartment and the sky have independent pixel scales and clocks.
 let illumination=null;
 function timeOfDay(ms){

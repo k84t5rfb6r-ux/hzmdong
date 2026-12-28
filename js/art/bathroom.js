@@ -1,4 +1,5 @@
 // 浴室：浴缸、隔断、洗手区
+'use strict'
 function bath(s,t,pet){
  // Porcelain on brass feet with a little duck.
  for(let a of [149,195,209]){E(a,298+(a-149)*.5-(a>200?11:0),5,3,'9f7354');box(a-3,287+(a-149)*.5-(a>200?11:0),7,13,'d89f50',ink)}

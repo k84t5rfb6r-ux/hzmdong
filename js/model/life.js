@@ -1,4 +1,5 @@
 // 小冻的生命规则：制冰、饮食、生病、睡眠、信件、情绪。不碰 DOM 和绘图
+'use strict'
 function freezeAmount(g,ms){return g.elapsed+(g.since?Math.max(0,ms-g.since):0)}
 function openIce(g,ms){
  if(g.stage!=='start')return;
@@ -102,6 +103,8 @@ function writeNote(g,ms,strokes){
  return true
 }
 function tickLife(g,ms,where){
+ // The stove and oven still finish what was on them after the jelly is gone.
+ if(g.stage==='gone')finishCooking(g,ms)
  if(g.stage!=='live')return;
  expirePricks(g,ms)
  let neglected=Math.min(g.meal,g.drink)+3*DAY;

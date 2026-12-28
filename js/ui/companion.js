@@ -1,4 +1,5 @@
 // 带小冻出门：画中画、弹窗和页内小窗
+'use strict'
 // The room owns the pet and its clock. The companion has a separate render surface.
 let trip=0,tearDown=null,dragMap=null
 const miniKinds=['opening','pip','popup','inline']

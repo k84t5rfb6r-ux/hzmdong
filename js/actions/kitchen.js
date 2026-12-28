@@ -1,4 +1,5 @@
 // 用餐、水槽、杯盘、煎烤
+'use strict'
 function hot(active){
  room.stove=active;
  if(active)flowSound('sizzle',3850);else stopSound('sizzle')

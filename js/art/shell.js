@@ -1,4 +1,5 @@
 // 房间外壳：地板、墙、窗、挂钟、日历、画、灯串
+'use strict'
 const N=304,door=['fff4d9','cea37c','edc390','91684f'];
 function floorboards(){
  let n=rng(94);B(0,0,N,N,-15,15,['ffdfac','c1835d','ebae79','845f51'])

@@ -1,4 +1,5 @@
 // 厨房：层架、刀钩、灶台、烤箱、抽屉、冰箱外观
+'use strict'
 function shelf(s,t){
  front(51,1,82,75,5,'e7d6a8')
  for(let a of [58,119])B(a,1,4,9,71,12,wood)

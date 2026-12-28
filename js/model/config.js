@@ -1,4 +1,5 @@
 // 游戏数据：时间常量、菜谱、回信、固定位置。这里不放逻辑
+'use strict'
 const DAY=86400000,NAP=30*60000,CHILL=60000,LEGACY_SLOT=location.protocol==='file:'?'dew.home.first':'dew.play.room',SLOT=location.protocol==='file:'?'dew.home.room':'dew.play.room',pick=a=>a[Math.floor(Math.random()*a.length)];
 const calendarKey=ms=>{let d=new Date(ms);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const answers=[

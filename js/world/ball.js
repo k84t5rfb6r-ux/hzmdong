@@ -1,4 +1,5 @@
 // 小球：抛接、落点
+'use strict'
 function ballPos(){
  const v=room.volley
  if(!v)return g.layout.ball||[271,406]

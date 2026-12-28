@@ -1,4 +1,5 @@
 // 小物件能放在哪里：支撑面、避让、找空位、收纳
+'use strict'
 // In addition to the floor footprint reserve the visible post, handrail
 // and upright silhouette in screen space. A plate and its topping travel together.
 let railCoverage

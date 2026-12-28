@@ -1,4 +1,5 @@
 // 番茄钟
+'use strict'
 function focusPhase(g,ms){
  let s=g.study;if(!s)return {mode:'',ratio:0}
  let passed=Math.max(0,ms-s.start);

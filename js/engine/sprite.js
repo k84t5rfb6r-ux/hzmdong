@@ -1,4 +1,5 @@
 // 离屏绘制与缩放贴图
+'use strict'
 // Render to a transparent temporary surface, measure opaque pixels only. Handles
 // narrow glasses, domed loaves and flat pastries without hand-tuned offsets.
 const spriteCache=new Map()

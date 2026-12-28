@@ -1,4 +1,5 @@
 // 面板的开关：冰箱、起名、日历、信件
+'use strict'
 function availableLetter(){return awake()&&g.letters.length>0&&g.letters[0].wake<=now}
 function show(p){
  const switching=p!==panel

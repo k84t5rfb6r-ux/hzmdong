@@ -1,4 +1,5 @@
 // 启动：主循环、多标签页同步、事件绑定。必须最后加载
+'use strict'
 function check(){
  miniClosed()
  let [old,day,cooked,wasIll,baking,priorPricks]=[g.stage,g.day,g.pan,g.ill,g.bake,g.pricks];
@@ -53,11 +54,11 @@ sky.addEventListener('pointercancel',ev=>{hideName();fingers.delete(ev.pointerId
 sky.addEventListener('wheel',ev=>{ev.preventDefault();changeZoom(zoom*Math.exp(-ev.deltaY*.0016),ev.clientX,ev.clientY)},{passive:false})
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',resume)
+// next comes from parseHouse() or stored(), so it is already migrated.
 function syncHouse(next){
  const anchor=({sleep:'bed',bed:'bed',bath:'tub',draw:'sketch',garden:'porch',mat:'mat'})[pet.at]
  const prior=anchor&&loc(anchor).join()
  let before=g.stage,gen=g.generation
- next=house(next);
  if(next.generation<gen||next.generation===gen&&before==='gone'&&next.stage!=='gone')return
  let onHeat=!!g.heatAt,wasCook=g.pan,oldNap=g.napUntil;
  if(next.lightDial!==g.lightDial){dialTween=null;skyLast=-5000}
@@ -70,6 +71,7 @@ function syncHouse(next){
   }
  }
  g=next;reconcileFixtures()
+ if(!g.music)music.pause()
  if(anchor&&prior!==loc(anchor).join()&&!pet.move&&!away&&live())[pet.x,pet.y]=place(pet.at)
  if(typeof g.dishDrawerOpen==='boolean')room.cab=g.dishDrawerOpen?3:-1
  if(live()&&!away&&oldNap!==g.napUntil){
@@ -91,8 +93,8 @@ function syncHouse(next){
  }
  check();scheduleBell()
 }
-window.addEventListener('storage',e=>{if(e.key===SLOT&&e.newValue)syncHouse(JSON.parse(e.newValue))})
-window.addEventListener('pageshow',e=>{if(e.persisted)syncHouse(initial())})
+window.addEventListener('storage',e=>{const next=e.key===SLOT&&e.newValue?parseHouse(e.newValue):null;if(next)syncHouse(next)})
+window.addEventListener('pageshow',e=>{const next=e.persisted?stored():null;if(next)syncHouse(next)})
 window.addEventListener('resize',sizeGame);window.visualViewport?.addEventListener('resize',sizeGame)
 window.visualViewport?.addEventListener('scroll',sizeGame);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(!panel&&miniKinds.includes(away)){backHome();return}cancelNameGesture();if(panel==='fridge')tapFridge();else if(panel==='paper')leaveLetter();else if(panel!=='name')show('');carry=null;if(zoom!==1)changeZoom(1,0,0)}})
