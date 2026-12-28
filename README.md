@@ -20,6 +20,7 @@
 脚本是普通 `<script>`，共用一个全局作用域。没有用 ES module，因为浏览器不允许双击打开的本地页面加载 module。
 
 - 新增文件后，要在 `index.html` 里按依赖顺序加一行；`js/main.js` 必须最后加载。
+- `js/view/room-cache.js` 缓存不动的背景。背景里的画面如果用到新的状态，要把它加进 `backgroundKey()`，否则画面不会更新。
 - 会被多个文件改写的全局状态主要在 `js/world/state.js`：`g` 会写入存档，其余只在当前页面有效。
 
 ## 端到端测试

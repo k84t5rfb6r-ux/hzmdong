@@ -37,8 +37,11 @@ function skyArt(){
  let n=rng(259);
  function cloud(x,y,z){
  let c=mix('fbffff','a4acd6',q),d=mix('d4f4f6','7a8aba',q)
+ // One path per colour. The columns never overlap, so the alpha is unchanged.
+ const top=new Path2D(),under=new Path2D()
  for(let a=0;a<62;a++){let ht=round(max(0,min(6,9-abs(a-15)*.4),min(14,18-abs(a-27)*.85),min(8,11-abs(a-41)*.6),min(4,8-abs(a-49)*.5)));let j=round((a+1)*z)-round(a*z);let v=round(a*z)
- square(x+v,y-round(ht*z),j,round(ht*z)+1,c);if(a>6&&a<55)square(x+v,y,j,z*2,d)}
+ top.rect(round(x+v),round(y-round(ht*z)),j,round(ht*z)+1);if(a>6&&a<55)under.rect(round(x+v),round(y),j,round(z*2))}
+ bg.fillStyle=colorCss(c);bg.fill(top);bg.fillStyle=colorCss(d);bg.fill(under)
  square(x-7*z,y,12*z,z,c);square(x+53*z,y+5*z,16*z,z,c);square(x+57*z,y+3*z,5*z,z,c)
  }
  bg.globalAlpha=.62-q*.41;

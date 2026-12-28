@@ -148,13 +148,20 @@ function glow(s){
  }
  return l
 }
+// While the light stays the same, a pixel with the same colour as last frame
+// gets the same tint. Only changed pixels go through the arithmetic again.
+const tintFrom=new Uint32Array(W*H),tintTo=new Uint32Array(W*H)
+let tintKey=''
 function tintScene(ms,s,state=roomLight(ms,s)){
  const l=glow(s),cover=s.curtain??(s.blind?1:0)
  const {h,night,even}=state,drift=(h-12)*5
  const lux=state.sun*(1-cover),shadeScale=(.14+(1-night)*.28)*cover
  const sunset=even*.58,bulb=.17+.59*night
- for(let i=0;i<pixels.length;i++){
-  const c=pixels[i];if(!c)continue
+ const px=pixels,key=[l.key,h,night,even,state.sun,cover].join('|')
+ if(key!==tintKey){tintKey=key;tintFrom.fill(0)}
+ for(let i=0;i<px.length;i++){
+  const c=px[i];if(!c)continue
+  if(c===tintFrom[i]){px[i]=tintTo[i];continue}
   let local=l.local[i]+drift,pattern=0
   if(l.depth[i]>0&&local>=0&&local<=145&&abs(local-71)>=3)
    pattern=l.depth[i]*min(1,local/16,(145-local)/16)
@@ -163,6 +170,7 @@ function tintScene(ms,s,state=roomLight(ms,s)){
   const r=min(255,(c&255)*(1-.54*cool-.04*gold-.16*sun-.84*shade)+cool*13+gold*44+lit*10+88*sun+22*shade)
   const green=min(255,((c>>8)&255)*(1-.54*cool-.17*gold-.21*sun-.78*shade)+cool*12+gold*20+lit*7+77*sun+32*shade)
   const b=min(255,((c>>16)&255)*(1-.39*cool-.26*gold-.22*sun-.53*shade)+cool*51+gold*5+lit*5+48*sun+69*shade)
-  pixels[i]=(0xff000000|(b<<16)|(green<<8)|r)
+  tintFrom[i]=c
+  px[i]=tintTo[i]=(0xff000000|(b<<16)|(green<<8)|r)
  }
 }

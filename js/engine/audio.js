@@ -1,6 +1,9 @@
 // 背景音乐与 Web Audio 合成音效
 'use strict'
-const music=new Audio('assets/music.mp3');music.loop=true;music.preload='auto';music.volume=.54;
+const music=new Audio('assets/music.mp3');music.loop=true;music.volume=.54;
+// Let the scripts and the first picture load first. Music cannot start before a tap anyway.
+music.preload='none'
+window.addEventListener('load',()=>{music.preload='auto'})
 let ctx,master,hasTouched=false;
 function beginSound(){
  hasTouched=true;

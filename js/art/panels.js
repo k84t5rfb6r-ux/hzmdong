@@ -88,7 +88,13 @@ function notePage(k,strokes){
  }
 }
 function veiling(a=.43){
- for(let i=0;i<pixels.length;i++){let v=pixels[i];if(v)pixels[i]=mix(v,'233c4b',a)}
+ // Same result as mix() for every pixel, with each channel looked up once.
+ const table=[0,8,16].map(shift=>Uint32Array.from({length:256},(_,i)=>round(i*(1-a)+(col('233c4b')>>shift&255)*a)<<shift>>>0))
+ const px=pixels,[red,green,blue]=table
+ for(let i=0;i<px.length;i++){
+  const v=px[i]
+  if(v)px[i]=0xff000000|red[v&255]|green[v>>8&255]|blue[v>>16&255]
+ }
 }
 
 function namePlate(){

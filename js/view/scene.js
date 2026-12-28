@@ -1,21 +1,11 @@
 // 每帧合成整个房间：层次、手持物、预览
 'use strict'
 function roomArt(s,t,ms,days,visit,after,living=true){
- world.fill(0);ox=100;oy=8;pixels=world
+ ox=100;oy=8;pixels=world
  const sunState=roomLight(ms,s),{night}=sunState
- floorboards();walls()
- around(105,52,()=>{windowView(s,t,night,sunState.even);picture(s.picture);calendar(days,s.cal)})
- finishings(s,t);clock(ms,s.ring);drawDial(sunState)
- T(8,5,132,38,0,'ddab78')
- T(13,42,53,4,0,'d5a174')
- L([14,43,0],[65,43,0],'b47c51')
- shelf(s,t);kitchen(s,t,visit?.inside);wallKnife(s)
- // Solid wall posts always cover the floor shadow, including with the door open.
- around(11,5,()=>divider(t))
- refrigerator(s,t);washroom(s,t)
- balcony(s,t,ms)
- for(const k of mats)if(!lift(k))furnitureArt(k,...loc(k,s),s,t)
- around(105,52,()=>{desk(s,t);chair(s);bedside(s,t)})
+ drawBackground(s,t,ms,days,visit?.inside,sunState)
+ // The speaker's note floats, so the nightstand is not part of the background.
+ around(105,52,()=>bedside(s,t))
 
  if(visit?.post)visit.post(s)
  else {bathReturn();bathFront();backRails()}
