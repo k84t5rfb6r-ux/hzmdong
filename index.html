@@ -2153,6 +2153,7 @@ let g=initial(),now=Date.now(),t=performance.now(),panel='',drag=null,mouse=[-10
 const currentHue=()=>g.hue,rand=(a,b)=>a+(b-a)*Math.random(),dist=(x,y,a,b)=>Math.hypot(x-a,y-b);
 let away=null,windowPet=null
 let room={curtain:g.blind?1:0,curtainAt:0,wet:false,tap:false,stove:false,cal:0,wiggle:0,cab:-1,drawer:false,roll:0,pot:0,ring:0,rub:0,steam:0,bell:0,
+ bathSince:null,bedHits:0,lastBedHit:-Infinity,
  rinse:0,filling:0,unmaking:0,running:'',volley:null,soap:-1,soapAt:0,dry:0,breeze:false,bloom:false,chop:0,mealAt:0,mealMove:false,curious:0},
  pet={x:242,y:264,at:'rug',talk:0,jump:0,smile:0,blink:0,nextBlink:0,nextAct:0,nextTalk:0,untilWake:0,move:null,hidden:false,lines:0},
  carry=null,marks=[],burst=[],birthAt=-5000,pouring=-5000,melt=-5000,readAt=0,focused=false;
@@ -2727,6 +2728,7 @@ function dropDecor(k,x,y){
 
 function place(k){
  if(k==='bed'||k==='sleep')return off('bed',445,308)
+ if(k==='oven')return [242,194]
  if(k==='bath')return loc('tub')
  if(k==='mat')return off('mat',101,349)
  if(k==='read'&&g.furn.rug)return off('rug',341,333)
@@ -2769,6 +2771,7 @@ function settle(k,immediate=false,pt=null){
  if(k==='sleep'||k==='bed')makeSpace('nest',x,y)
  if(k!=='sleep'&&g.napUntil&&pet.at==='sleep'){endNap(g,now);save(g)}
  pet.smile=0
+ room.bedHits=0;room.bathSince=null
  pet.hidden=k==='fridge';pet.at=k;pet.since=t;pet.arc=0;
  if(immediate||k==='fridge'||at==='fridge'){
   pet.x=x;pet.y=y;pet.move=null
@@ -2905,11 +2908,11 @@ function restBall(x,y){
  if(pos){flatLayout('ball',...pos);return g.layout.ball}
  return g.layout.ball||[271,406]
 }
-function launchBall(from,to,catching=false,back=null){
+function launchBall(from,to,catching=false,back=null,strike=false){
  if(!catching)to=restBall(...to)
  else if(back)back=restBall(...back)
  const length=dist(...from,...to)
- room.volley={start:t,from,to,back,catching,duration:cap(260+length*1.55,340,780),lift:cap(10+length*.115,10,38)}
+ room.volley={start:t,from,to,back,catching,strike,duration:cap(260+length*1.55,340,780),lift:cap(10+length*.115,10,38)}
  g.layout.ball=(catching&&back?back:to).map(round)
  save(g);sound('tap')
 }
@@ -2930,11 +2933,17 @@ function dropBall(x,y,fast,gesture){
  }
  room.volley=null;restBall(...to);sound('tap');save(g)
 }
+const BALL_STRIKE_DISTANCE=100
 function playBall(){
  const v=room.volley
  if(!v||t-v.start<v.duration)return
  room.volley=null
  if(v.catching&&pet.at!=='sleep'&&free()&&!listening()&&!pet.hidden&&drag?.k!=='pet'&&dist(pet.x,pet.y-7,...v.to)<38){
+  if(v.strike){
+   restBall(...clampBall(pet.x,pet.y+29))
+   sound('tap');flare(pet.x,pet.y-12,'drop',18)
+   spill(pet.x,pet.y);melt=t-1100;return
+  }
   care(g,now,'play');rememberPlay(g,'toy');happy(false,'ball');pet.jump=t+405
   launchBall(v.to,v.back);sound('plop')
  }else{restBall(...v.to);save(g);sound('tap')}
@@ -2969,8 +2978,8 @@ function approachPlate(){
 }
 function routine(){
  playBall()
- if(!live()||away)return
- if(drag?.k==='pet'||drag?.moved&&isDecor(drag.k))return
+ if(!live()||away||room.volley?.strike)return
+ if(pet.at==='oven'||drag?.k==='pet'||drag?.moved&&isDecor(drag.k))return
  if(listening()){if(t>=pet.nextAct||now>=pet.listenUntil)finishListen();return}
  if(t>pet.nextBlink){pet.blink=t+145;pet.nextBlink=t+rand(2300,5050)}
  if(tuckedIn()){
@@ -3253,6 +3262,8 @@ function displayPet(){
  if(g.heatAt){let a=cap((now-g.heatAt)/60000);j.squash=a*2+.1*sin(t/57);x+=round(1.5*sin(t/73))}
  const nestled=!pet.move&&(at==='sleep'||at==='bed'||at==='still'&&inNest(x,y))
  if(nestled&&at==='sleep')Y+=3
+ if(nestled&&room.bedHits>1&&t-room.lastBedHit<260)
+  Y-=round(abs(sin((t-room.lastBedHit)*PI/260))*room.bedHits)
  const drawing=!pet.move&&at==='draw'&&room.running==='draw'
  if(drawing){
   j.look=loc('sketch')[0]<x?-1:1;j.chat=false
@@ -4146,6 +4157,7 @@ function onPan(){
  stopActivity();wake();settle('pan',true);g.heatAt=now;hot(true);sulk();save(g)
 }
 function endLife(animate=true){
+ room.bathSince=null;room.bedHits=0
  hideName()
  if(away)backHome()
  
@@ -4158,6 +4170,21 @@ function endLife(animate=true){
 function spill(x,y){
  if(!live())return
  die(g,now,[round(x),round(y)]);endLife()
+}
+function dropPetAtFixture(target,x,y){
+ if(target==='sink'&&room.tap&&!g.tumbler.sink&&!basinDish()){
+  die(g,now,[163,163])
+  g.rinsing=true
+  endLife()
+  flare(163,155,'bubble',9)
+ }else if(target==='oven'&&!g.oven&&!g.bake){
+  if(!g.ovenOpen)ovenTap()
+  moveHome('oven',x,y)
+ }else if(target==='window'&&!g.blind&&room.curtain===0){
+  sound('tap')
+  spill(x,y)
+ }else return false
+ return true
 }
 function noticeMeal(){
  if(!g.refuses||!free()||listening()||tuckedIn())return
@@ -4384,12 +4411,15 @@ function cook(k){
 }
 function bake(k){
  const raw=kind(k)
- if(!edible(k)||!ovenMenu[uncut[raw]||raw]||g.oven||!live())return false
+ if(pet.at==='oven'||!edible(k)||!ovenMenu[uncut[raw]||raw]||g.oven||!live())return false
  const ingredient=getFood(k)
  g.oven=uncut[ingredient]||ingredient;g.bake=now+recipeTime.bake;g.ovenOpen=false;carry=null;sound('shut');save(g);return true
 }
 function ovenTap(){
  g.ovenOpen=!g.ovenOpen
+ if(!g.ovenOpen&&live()&&pet.at==='oven'){
+  sound('shut');flare(241,180,'steam',8);spill(241,201);return
+ }
  if(g.bake>0)g.bake=-max(1,g.bake-now)
  else if(g.bake<0&&!g.ovenOpen)g.bake=now-g.bake
  sound(g.ovenOpen?'open':'shut');save(g)
@@ -4401,12 +4431,32 @@ function stoveTap(){
  else if(!g.pan)hot(!room.stove)
  sound('tap');save(g)
 }
+const DROWN_MS=30000,BED_HITS=10,BED_GAP=650
+function checkBath(){
+ if(!live()||away||panel||document.hidden||appAway||!room.wet||pet.at!=='bath'||pet.move||drag?.k==='pet'&&drag.moved){
+  room.bathSince=null
+  return
+ }
+ room.bathSince??=t
+ if(t-room.bathSince>=DROWN_MS){
+  flare(pet.x,pet.y-12,'bubble',10)
+  spill(pet.x,pet.y)
+ }
+}
+function tapBed(){
+ if(tuckedIn()){wake();pet.blink=t+130}
+ room.fluff=t+500;sound('rustle')
+ if(!live()||away||pet.move||!(pet.at==='bed'||pet.at==='still'&&inNest(pet.x,pet.y)))return
+ room.bedHits=t-room.lastBedHit<=BED_GAP?room.bedHits+1:1
+ room.lastBedHit=t
+ if(room.bedHits>=BED_HITS)spill(pet.x,pet.y)
+}
 function bathed(){
  if(!live()||pet.at!=='bath')return
  g.bath=now;g.soaked=true;happy(false);care(g,now,'bath');save(g)
 }
 function wash(on=!room.wet){
- room.wet=on
+ room.wet=on;room.bathSince=null
  if(on){flowSound('shower',1560);sound('plop');bathed()}
  else stopSound('shower')
 }
@@ -4490,6 +4540,7 @@ function putDown(k,x,y,fly=false,gesture=null){
   if(g.refuses&&tuckedIn())wake()
   if(g.refuses){runOff();return}
   if(g.heatAt)panOff()
+  if(lit&&dropPetAtFixture(target,x,y))return
   if(isDish(over)&&g[over].food){
    let p=g[over]
    if(p.surface==='desk')moveHome('chair',...place('chair'))
@@ -4625,6 +4676,7 @@ function press(k,x,y){
   if(g[k].where==='sink'&&g[k].dirty&&room.tap){faucet(false);sound('tap');break}
   carry=k;sound('dish');break
  case 'pet':
+  if(pet.at==='oven'){ovenTap();break}
   if(listening()){finishListen();return}
   if(tuckedIn()){wake();pet.blink=t+125;room.fluff=t+500;sound('rustle');break}
   if(g.heatAt){panOff();sound('tap');break}
@@ -4641,9 +4693,7 @@ function press(k,x,y){
  case 'picture':g.picture=(g.picture+1)%3;sound('tap');break
  case 'radio':g.music=!g.music;if(g.music)beginSound();else music.pause();sound('tap');break
  case 'chair':moveSeat();sound('tap');break
- case 'bed':
-  if(tuckedIn()){wake();pet.blink=t+130}
-  room.fluff=t+500;sound('rustle');break
+ case 'bed':tapBed();break
  case 'pillow':g.pillowInside=!g.pillowInside;sound('rustle');break
  case 'letter':show('seal');sound('rustle');break
  case 'drawer':room.drawer=!room.drawer;sound(room.drawer?'open':'shut');break
@@ -4665,7 +4715,10 @@ function press(k,x,y){
   if(room.volley){restBall(...ballPos());room.volley=null;sound('tap')}
   else if(free()&&!pet.hidden&&!listening()&&!g.refuses&&pet.at!=='sleep'&&!pet.move){
    const from=ballPos()
-   launchBall(from,[pet.x,pet.y-7],true,from)
+   const target=[pet.x,pet.y-7]
+   const strike=dist(...from,...target)>=BALL_STRIKE_DISTANCE
+   if(strike)cancelBallPlay()
+   launchBall(from,target,true,from,strike)
   }else {const [a,b]=ballPos();launchBall([a,b],clampBall(a>245?a-30:a+30,b+4))}
   break
  }
@@ -4807,6 +4860,7 @@ function onMove(ev){
    }
    if(drag.k==='pet'&&tuckedIn()){now=Date.now();wake()}
    if(drag.k==='pet'&&g.heatAt){now=Date.now();check();if(!drag)return;panOff()}
+   if(drag.k==='pet'){room.bedHits=0;room.bathSince=null}
    drag.moved=true;sky.style.cursor='grabbing';
    if(drag.k==='glass'){if(room.filling)faucet(false);sound('dish')}
    if(fromDish(drag.k))pauseServing(drag.k)
@@ -4839,7 +4893,7 @@ function backHome(close=true){
  }
 }
 function canTravel(){
- return free()&&!g.refuses&&!pet.hidden&&!away&&!panel
+ return free()&&!g.refuses&&!pet.hidden&&!away&&!panel&&pet.at!=='oven'
 }
 function travelZone(x,y){
  if(panel||hit(x,y,true))return false
@@ -5127,6 +5181,7 @@ function check(){
   if(wasIll&&!g.ill)pet.nextAct=t+1200
   save(g)
  }
+ checkBath()
  studyTick()
  checkWaterTarget()
  if(room.filling&&room.tap&&g.tumbler.sink&&t-room.filling>=FILL_TIME){
@@ -5150,6 +5205,7 @@ function loop(frame){
 function resume(){
  now=Date.now();t=performance.now()
  if(document.hidden||appAway){
+  room.bathSince=null;room.bedHits=0
   hideName();if(!paused)paused=now;music.pause();drag=null;fingers.clear();pinch=null;
   for(let k of runningSounds.keys())stopSound(k)
   return
