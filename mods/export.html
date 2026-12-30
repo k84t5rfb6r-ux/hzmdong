@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>把小冻接过来 · 原版存档导出</title>
+<style>
+body{margin:0;background:#e0efdf;color:#583c2e;font:17px/1.8 system-ui}
+main{max-width:38em;margin:5vh auto;background:#fff9e9;padding:clamp(18px,5vw,45px);border:3px solid #659884;border-radius:15px;box-shadow:0 6px #376455}
+h1{margin:0;font-size:26px}a{color:#286551}li{margin-bottom:14px}code{user-select:all;overflow-wrap:anywhere}#bookmark{display:inline-block;padding:5px 12px;background:#356b56;color:white;text-decoration:none;border-radius:6px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}summary{cursor:pointer;font-weight:bold}
+</style>
+<main>
+<h1>把小冻接过来</h1>
+<p>请使用原来养小冻的浏览器和用户配置。已经有存档 Mod 的玩家，长按番茄钟选择「导出」即可。</p>
+<h2>原版没有导出按钮？</h2>
+<ol>
+<li>在电脑上把右边的按钮拖到浏览器书签栏。 <a id="bookmark" draggable="true">导出原版小冻</a></li>
+<li>回到<a href="https://k84t5rfb6r-ux.github.io/hzmdong/" target="_blank" rel="noreferrer">作者的原版小屋</a>，确认看到了自己的小冻，再点刚保存的书签。书签只在这个游戏地址读取游戏进度，存为本机 JSON 文件。</li>
+<li>回到旅行版，点「接回小冻」选择文件。换设备请自己传送文件，别公开分享存档。</li>
+</ol>
+<p>部分浏览器会禁用脚本书签。只在手机上养的小冻，需要在那台手机的原浏览器中导出，电脑看不到手机存档。</p>
+<details><summary>电脑备用方法，无需运行代码</summary>
+<p>在原版小屋按 F12，打开「应用」或「存储」，找到「本地存储」下的原版域名。选中 <code>dew.play.room</code>，复制它的完整值，另存为 UTF-8 文本 <code>小冻.json</code>。不要编辑、删除原来的值。原版下载到电脑后双击打开的玩家，在原文件页面查找 <code>dew.home.room</code> 或 <code>dew.home.first</code>。</p></details>
+<details><summary>查看导出书签的完整代码</summary><pre id="source"></pre></details>
+</main>
+<script>
+function exportRoom(){
+ if(location.origin!=='https://k84t5rfb6r-ux.github.io'||!['/hzmdong/','/hzmdong/index.html'].includes(location.pathname)){
+  alert('请在原版小屋里点击这个书签。');return
+ }
+ try{
+  const data=localStorage.getItem('dew.play.room')
+  const room=JSON.parse(data)
+  if(!room||!room.layout||!['start','name','live','gone'].includes(room.stage))throw Error()
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}))
+  a.download='一颗小冻-原版.json'
+  document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+ }catch{alert('没有找到可用存档。请确认网址、设备和浏览器。')}
+}
+document.querySelector('#source').textContent=exportRoom.toString()
+document.querySelector('#bookmark').href='javascript:'+encodeURIComponent('('+exportRoom.toString()+')()')
+</script></html>
