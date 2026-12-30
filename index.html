@@ -166,13 +166,64 @@ function arrive(g,ms){
  if(g.stage!=='name')return;
  g.stage='live';g.habits.played=ms;g.born=g.bath=g.meal=g.drink=ms;g.sleepAt=22*60+Math.floor(Math.random()*80);g.wakeAt=6*60+Math.floor(Math.random()*95);stock(g,ms)
 }
-const shelfKeys=['solid','veg','loaf','fruit','liquid'], eggs=['egg0','egg1','egg2']
+const shelfKeys=['solid','veg','loaf','fruit','liquid','lettuce','cheese','bacon'], eggs=['egg0','egg1','egg2']
 const baskets=[...shelfKeys,...eggs]
 const panMenu={egg:'fried',toast:'grilled',tomato:'rounds',carrot:'coins',squash:'greens',apple:'apples',pear:'pears',milk:'pancake'}
 const ovenMenu={egg:'tart',toast:'roll',tomato:'gratin',carrot:'roast',squash:'boat',apple:'pie',pear:'pearPie',milk:'cake',juice:'orangeCake'}
 const HOB=[238,128], BOARD=[201,148], WALL_CLOCK=[281,89]
 const cuts={tomato:'sliceTomato',carrot:'sliceCarrot',squash:'sliceSquash',apple:'sliceApple',pear:'slicePear',toast:'sliceToast'}
 const uncut=Object.fromEntries(Object.entries(cuts).map(([whole,sliced])=>[sliced,whole]))
+// Breakfast DLC recipe and naming helpers. Safe to inline after the base menus.
+const breakfastFillings = new Set([
+  'sliceTomato','sliceCarrot','sliceSquash','sliceApple','slicePear',
+  'fried','rounds','coins','greens','apples','pears','bakeTomato','bakeCarrot',
+  'bakeSquash','bakeApple','bakePear','lettuce','cheese','bacon','crispBacon',
+]);
+const breakfastBread = new Set(['toast','grilled']);
+const breakfastParts = k => k.split('+')
+const breakfastRecipes = {
+ pan:{'egg+sliceTomato':'scramble','egg+toast':'eggToast','egg+milk+toast':'frenchToast','milk+sliceSquash':'soup','bacon+egg':'baconEgg'},
+ oven:{'milk+toast':'breadPudding','egg+milk':'custard','cheese+sliceTomato+toast':'pizza'}
+}
+const coldPlates = {'sliceApple+slicePear':'双果拼盘','sliceCarrot+sliceTomato':'清爽沙拉','lettuce+sliceTomato':'生菜沙拉','crispBacon+fried':'培根煎蛋拼盘','cheese+sliceTomato':'芝士番茄'}
+const breakfastKey = parts => parts.slice().sort().join('+')
+function breakfastJoin(a,b){
+ if(!a||!b)return ''
+ const layers=breakfastParts(a),added=breakfastParts(b)
+ if([layers,added].some(p=>p.length>2&&breakfastBread.has(p.at(-1))))return ''
+ const parts=layers.concat(added).map(x=>x==='tomato'?'sliceTomato':x)
+ const bread=parts.filter(x=>breakfastBread.has(x)),fill=parts.filter(x=>!breakfastBread.has(x))
+ if(!fill.length||fill.length>3||bread.length>2)return ''
+ const key=breakfastKey(parts)
+ if(!breakfastRecipes.pan[key]&&!breakfastRecipes.oven[key]&&!coldPlates[key]&&
+   (!bread.length||!fill.every(x=>breakfastFillings.has(x))))return ''
+ if(bread.length)fill.unshift(bread[0])
+ if(bread.length===2)fill.push(bread[1])
+ return fill.join('+')
+}
+
+function breakfastCook(k,mode) {
+  if (typeof k !== 'string' || !k) return '';
+  const p = breakfastParts(k);
+  if (p.length === 1) {
+    const x = p[0];
+    if (mode === 'pan') {
+      if (x === 'bacon') return 'crispBacon';
+      if (x === 'toast' || x === 'sliceToast') return x === 'toast' ? 'grilled' : 'toastBits';
+      if (typeof panMenu !== 'undefined') return panMenu[uncut?.[x] || x] || '';
+    }
+    if (mode === 'oven') {
+      if (x === 'sliceToast') return 'bakeToast';
+      const ovenSlices = {sliceTomato:'bakeTomato',sliceCarrot:'bakeCarrot',sliceSquash:'bakeSquash',sliceApple:'bakeApple',slicePear:'bakePear'};
+      if (ovenSlices[x]) return ovenSlices[x];
+      if (typeof ovenMenu !== 'undefined') return ovenMenu[uncut?.[x] || x] || '';
+    }
+    return '';
+  }
+  return breakfastRecipes[mode]?.[breakfastKey(p)]||''
+}
+
+
 function parcel(g,food,x,y,surface='floor'){
  let k='food'+(++g.nextFood)
  g.foods[k]=food;g.layout[k]=[x,y];g.surfaces[k]=surface;return k
@@ -180,7 +231,7 @@ function parcel(g,food,x,y,surface='floor'){
 const recipeTime={fry:4200,bake:8000}
 const sketchChoices=[...new Set([...Object.keys(ovenMenu),...Object.values(panMenu),...Object.values(ovenMenu),'ball','duck','radio','book','pillow','potted','timer','flower','plate','board','clock','lamp','pan','envelope','towel','jelly','fridge','bed','chair','tub','window','oven','jar','calendar','bottle','knife','tap','bell','pencil'])]
 function harvest(){
- return {solid:'tomato',veg:pick(['carrot','squash']),loaf:'toast',fruit:pick(['apple','pear']),liquid:pick(['milk','juice'])}
+ return {lettuce:'lettuce',cheese:'cheese',bacon:'bacon',solid:'tomato',veg:pick(['carrot','squash']),loaf:'toast',fruit:pick(['apple','pear']),liquid:pick(['milk','juice'])}
 }
 function refill(g){
  const batch=harvest()
@@ -196,7 +247,7 @@ function stock(g,ms){
  // Food on a surface belongs to the room when the new stock arrives.
  for(const k of baskets)if(g.layout[k]&&g.stock[k])parcel(g,g.stock[k],...g.layout[k],g.surfaces[k])
  for(const k of baskets)delete g.surfaces[k]
- g.day=d;g.extra={};g.stock={...harvest(),egg0:'egg',egg1:'egg',egg2:'egg'}
+ g.day=d;g.breakfastStock=true;g.extra={loaf:['toast','toast']};g.stock={...harvest(),egg0:'egg',egg1:'egg',egg2:'egg'}
  for(let k of baskets)delete g.layout[k]
 }
 function restoreFittings(g){
@@ -272,9 +323,15 @@ function pantry(g){
   g.kitchen22=true
  }
 }
+function breakfastUpgrade(g){
+ if(g.stage!=='live'||g.breakfastStock)return
+ for(const k of ['lettuce','cheese','bacon'])g.stock[k]??=k
+ ;(g.extra.loaf??=[]).push('toast','toast')
+ g.breakfastStock=true
+}
 function finishCooking(g,ms){
- if(g.fry>0&&ms>=g.fry){g.pan=panMenu[uncut[g.pan]||g.pan]||g.pan;g.fry=0}
- if(g.bake>0&&ms>=g.bake){g.oven=ovenMenu[g.oven]||g.oven;g.bake=0;g.ovenOpen=true}
+ if(g.fry>0&&ms>=g.fry){g.pan=breakfastCook(g.pan,'pan')||g.pan;g.fry=0}
+ if(g.bake>0&&ms>=g.bake){g.oven=breakfastCook(g.oven,'oven')||g.oven;g.bake=0;g.ovenOpen=true}
 }
 function hasInk(lines){
  return lines.some(line=>line.length>=2&&line.some(([x,y])=>Math.hypot(x-line[0][0],y-line[0][1])>=4))
@@ -289,7 +346,7 @@ function eat(g,ms,item){
  if(['juice','milk','water'].includes(item))g.drink=ms;
  else {
  g.meal=ms;
- if(item==='egg'){
+ if(item.split('+').includes('egg')){
  if(!g.ill||g.until<ms){g.ill=ms;g.until=ms+DAY}
  else g.until+=DAY
  }}
@@ -401,6 +458,7 @@ function house(g){
  // Counts from older rooms have no reliable time, so they start clean.
  if(!Number.isInteger(g.pricks)||g.pricks<=0||!Number.isFinite(g.lastPrickAt))clearPricks(g)
  initDishes(g);pantry(g)
+ breakfastUpgrade(g)
  g.lastReplyDay??=0
  g.letters??=[]
  if(!Array.isArray(g.outbox)){
@@ -704,7 +762,142 @@ function bakedDish(x,y,k,scale){
   }
  }
 }
+function breakfastArt(x,y,k,s=1){
+ if(typeof k!=='string')return false
+ const id=k,parts=id.split('+')
+ const shape=(v,c,o)=>poly(v.map(([a,b])=>[x+a*s,y+b*s]),c,o)
+ const rr=(a,b,w,h,c,o,n)=>{let X=round(x+a*s),Y=round(y+b*s),W=max(1,round(w*s)),H=max(1,round(h*s));if(o)box(X,Y,W,H,c,o,max(1,round((n||1)*s)));else R(X,Y,W,H,c)};
+ const ee=(a,b,w,h,c,o)=>E(x+a*s,y+b*s,max(1,round(w*s)),max(1,round(h*s)),c,o);
+ const L=(a,b,X,Y,c)=>ln(x+a*s,y+b*s,x+X*s,y+Y*s,c);
+ const bread=(cy,toasted=false)=>{
+  const crust='874831'
+  rr(-11,cy-6,23,7,'c57a3e',crust,2)
+  rr(-10,cy-5,21,5,'edac5b',null,1)
+  rr(-9,cy-3,18,2,'ffe19b')
+  rr(-11,cy-9,23,7,'eba04c',crust,2)
+  ee(-5,cy-9,7,3,'e59a46',crust);ee(5,cy-9,7,3,'e59a46',crust)
+  rr(-9,cy-9,19,6,toasted?'ffc25d':'ffe4a5')
+  ee(-5,cy-9,5,2,'fff1bd');ee(5,cy-9,5,2,'fff1bd')
+  L(-8,cy-5,7,cy-5,'ffedb2');rr(-6,cy-7,2,1,'e7a055');rr(4,cy-6,2,1,'e7ac5c')
+  if(toasted)for(const i of [-6,0,6])L(i,cy-9,i-2,cy-6,'bf7839')
+ }
+ const layer=(name,cy)=>{
+  if(name==='sliceTomato'||name==='bakeTomato'||name==='rounds'){
+   ee(0,cy,10,3,name==='bakeTomato'?'ab4934':'b94536','77362a'); ee(0,cy-1,8,2,name==='bakeTomato'?'db6a43':'f27358');
+   L(-3,cy-1,-1,cy+1,'ffe7a1');L(1,cy-1,3,cy+1,'ffe7a1');
+  }else if(name==='sliceCarrot'||name==='bakeCarrot'||name==='coins'){
+   ee(0,cy,10,3,'a75c2e','70412b');ee(0,cy-1,8,2,'f29a38');L(-3,cy-1,2,cy+1,'ffd66b');
+  }else if(name==='sliceSquash'||name==='bakeSquash'||name==='greens'){
+   ee(0,cy,11,3,'467647','31523d');ee(0,cy-1,9,2,'a8d66a');L(-3,cy,-1,cy-2,'e7f4a0');L(1,cy,4,cy-2,'e7f4a0');
+  }else if(name==='sliceApple'||name==='bakeApple'||name==='apples'){
+   ee(0,cy,10,3,'ae5340','71402c');ee(0,cy-1,8,2,'f4d88b');rr(-1,cy-1,2,1,'fff3c7');
+  }else if(name==='slicePear'||name==='bakePear'||name==='pears'){
+   ee(0,cy,10,3,'777d37','4c5831');ee(0,cy-1,8,2,'d7da70');rr(-2,cy-1,2,1,'fff4be');
+  }else if(name==='lettuce'){
+   ee(0,cy,12,4,'387346','28533c');ee(-4,cy-1,5,3,'87c853');ee(2,cy-2,6,3,'b1e36c');ee(5,cy,4,2,'71b849');
+  }else if(name==='cheese'){
+   rr(-10,cy-3,20,5,'e3a82f','a36328',1);rr(-8,cy-2,16,3,'ffd65b');rr(-3,cy,2,1,'b87529');rr(5,cy-2,2,1,'fff098');
+  }else if(name==='bacon'||name==='crispBacon'){
+   const c=name==='crispBacon'?'a7472c':'c95c35';
+   rr(-10,cy-2,20,4,c,'71352b',1);L(-8,cy+1,-4,cy-1,'f4ad58');L(-2,cy+1,2,cy-1,'f4ad58');L(4,cy+1,8,cy-1,'f4ad58');
+  }else if(name==='fried'||name==='egg'){
+   ee(0,cy,11,4,'d5b894','876345');ee(0,cy-1,10,3,'fff3d8','d8bc92');ee(2,cy-2,4,3,'ffb62d','d87926');rr(1,cy-4,2,1,'fff5a4');
+  }else if(name==='milk'){
+   ee(0,cy,10,3,'b9d7d7','739494');ee(0,cy-1,8,2,'fff8e6');rr(-5,cy-2,2,1,'ffffff');
+  }else if(name==='toast'||name==='grilled') bread(cy,true);
+ };
+ if(id==='lettuce'){
+  for(const [a,b,j] of [[-7,-9,0],[-2,-13,1],[5,-12,0],[8,-6,1],[-6,-5,1],[1,-6,0]]){
+   ee(a,b,5,5,j?'97cf5e':'74b551','40724a');ee(a-1,b-2,3,2,j?'d5ee83':'a9dc5b')
+   L(a-1,b,0,-2,'d3e988')
+  }
+  L(0,-2,2,-11,'edffa7');rr(-2,-2,5,2,'d7ec95');return true
+ }
+ if(id==='cheese'){
+  shape([[-12,-9],[2,-16],[11,-10],[11,-2],[-11,0]],'edaa32','9b5928')
+  shape([[-12,-9],[2,-16],[9,-13],[11,-10],[10,-8],[-10,-6]],'ffdf62','af722c')
+  L(-10,-7,9,-9,'fff5a1');ee(-3,-11,2,1,'e6a034');ee(5,-12,1,1,'e6a034')
+  for(const [a,b,r] of [[-6,-4,1],[1,-5,2],[7,-4,1]])ee(a,b,r,r,'c77928')
+  return true
+ }
+ if(id==='bacon'||id==='crispBacon'){
+  const crisp=id==='crispBacon'
+  for(const j of [-6,0])for(let a=-11;a<=11;a++){
+   const b=round(sin((a+j)*.48)*1.25-a/5)+j-5
+   rr(a,b-3,1.42,7,crisp?'733022':'944139')
+   if(abs(a)<11){rr(a,b-2,1.42,5,crisp?'b8482a':'ea7969');rr(a,b-1,1.42,1,crisp?'fbbc69':'ffe2b3');rr(a,b+1,1.42,1,crisp?'dc7539':'ffb697')}
+  }
+  return true
+ }
+ if(id==='bakeToast'||id==='toastBits'){
+  for(const [a,b] of [[-6,-7],[3,-10],[7,-4],[-2,-3]]){
+   rr(a-4,b-4,9,7,'b66533','754127',2);rr(a-3,b-3,7,4,id==='bakeToast'?'e7a74d':'ffc660')
+   rr(a-2,b-3,3,1,'ffe7a4');rr(a+1,b-1,2,1,'b86a2c')
+  }
+  return true
+ }
+ const roasted={bakeTomato:['a8372a','ed6038','ffbd58'],bakeCarrot:['b3542b','ff942d','ffdf63'],bakeSquash:['496137','d8ba4c','ffdf75'],bakeApple:['a34426','e9a249','ffeaa0'],bakePear:['857032','f4ca64','fff0ab']}[id]
+ if(roasted){
+  const [rim,inside,bright]=roasted
+  for(const [a,b] of [[6,-10],[0,-7],[-6,-4]]){
+   ee(a,b,7,4,rim,'89442b');ee(a,b-1,6,3,inside,rim)
+   L(a-4,b-2,a-2,b-3,bright);rr(a+2,b-1,2,1,bright)
+   if(id==='bakeTomato'){ee(a,b-1,3,2,'be3e26');rr(a-2,b-1,2,1,'ffce68');rr(a+1,b-2,2,1,'ffe486');rr(a+3,b-3,2,1,'799341')}
+   else{L(a-2,b,a,b-2,'ad6428');L(a+1,b,a+3,b-2,'a6522e')}
+  }
+  return true
+ }
+ if(['scramble','eggToast','frenchToast','breadPudding','custard','soup','pizza','baconEgg'].includes(id)){
+  if(id==='scramble'){
+   ee(0,-5,12,5,'d9e1ca','866a55');ee(0,-7,12,5,'fff6dc','ac8767')
+   for(const [a,b] of [[-6,-9],[4,-10],[0,-6],[7,-6]]){ee(a,b,4,3,'ed5330','aa402d');rr(a-2,b-1,3,1,'ffb35e')}
+   for(const [a,b] of [[-1,-11],[-6,-6],[3,-7]]){ee(a,b,4,3,'ffc13a','d87d2c');rr(a-2,b-2,4,2,'fff299')}
+   rr(-4,-9,2,1,'548338');rr(5,-11,2,2,'85b754')
+  }else if(id==='eggToast'){bread(-1,true);layer('fried',-9)}
+  else if(id==='frenchToast'){bread(-2,true);ee(0,-8,8,3,'fff2c5');rr(-4,-11,3,2,'bd6332');rr(2,-12,3,2,'d87d37')}
+  else if(id==='breadPudding'){
+   rr(-11,-10,23,10,'df7650','883e2e',3);rr(-8,-4,16,2,'faad72')
+   ee(0,-10,12,4,'ffdfa4','9e5333')
+   for(const [a,b] of [[-6,-12],[1,-14],[6,-10],[-2,-9]]){
+    rr(a-3,b-3,7,6,'ec9d46','af5d2c',1);rr(a-2,b-2,5,2,'ffe8a0')
+   }
+  }else if(id==='custard'){
+   ee(0,-3,12,4,'d8eddf','678c85');ee(0,-4,11,3,'fffce7')
+   shape([[-9,-4],[-6,-14],[6,-14],[9,-4],[6,-2],[-6,-2]],'ffdc67','ad642e')
+   rr(-5,-10,2,6,'fff6bb');ee(0,-13,7,3,'b65325','894524')
+   rr(3,-12,2,4,'bd5d26');rr(-4,-14,5,1,'ffbe56')
+  }else if(id==='soup'){
+   shape([[-12,-10],[-9,-3],[-5,0],[5,0],[9,-3],[12,-10]],'89c1b9','466e6c')
+   rr(-7,-6,13,3,'d4f0df');ee(0,-10,13,5,'f6ffec','537f77')
+   ee(0,-10,11,4,'ffa62a','bf6a24');ee(-1,-10,6,2,'fff1a9');ee(-1,-10,4,1,'f69227')
+   L(3,-12,6,-15,'47723a');ee(5,-13,2,1,'86ad44');rr(-5,-5,2,2,'fffcec')
+  }else if(id==='pizza'){
+   bread(0,true);rr(-10,-11,21,8,'df5830','a9502b',2);rr(-9,-10,19,6,'ffda65')
+   rr(4,-6,2,5,'ffdf6b');rr(-6,-6,2,4,'ffdf6b')
+   for(const [a,b]of[[-6,-9],[5,-9],[0,-6]]){ee(a,b,2,2,'ed5e35','b43f2c');rr(a-1,b-1,2,1,'ffbb66')}
+   rr(-3,-10,2,2,'74a83f');rr(7,-6,2,1,'507840')
+  }
+  else {layer('crispBacon',-10);layer('crispBacon',-6);layer('fried',-4)}
+  return true;
+ }
+ if(parts.length<2)return false
+ const hasBread=breakfastBread.has(parts[0]),closed=hasBread&&breakfastBread.has(parts.at(-1))
+ const filling=parts.filter(name=>!breakfastBread.has(name))
+ if(hasBread){
+  bread(0,parts[0]==='grilled')
+  filling.forEach((name,i)=>layer(name,-6-i*3))
+  if(closed)bread(-5-filling.length*3,parts.at(-1)==='grilled')
+ }else{
+  ee(0,-4,13,5,'e9d2ab','90674a');ee(0,-6,13,5,'fff7dd','a08a68')
+  if(filling.includes('milk'))ee(0,-6,11,4,'fffdf3')
+  filling.filter(v=>v!=='milk').forEach((name,i)=>layer(name,-9+i*5))
+ }
+ if(parts.includes('egg')){ee(5,-11,4,6,'ffebcb','9d7353');rr(3,-14,2,3,'fffdf7')}
+ return true
+}
+
 function snack(x,y,k,s=1,t=0){
+ if(breakfastArt(x,y,k,s))return
  let e=(a,b,r,h,c,o)=>E(x+a*s,y+b*s,r*s,h*s,c,o),r=(a,b,w,h,c)=>R(x+a*s,y+b*s,max(1,w*s),max(1,h*s),c),b=(a,d,w,h,c,o,n)=>box(round(x+a*s),round(y+d*s),round(w*s),round(h*s),c,o,round(n*s)),l=(a,d,X,Y,c)=>ln(x+a*s,y+d*s,x+X*s,y+Y*s,c)
  if(uncut[k]){
   const [rim,middle,pale]=({sliceTomato:['c94235','fa7462','ffe7a1'],sliceCarrot:['d57124','ffae38','ffde73'],sliceSquash:['33794b','c2e580','fffec9'],sliceApple:['df5144','fff3cb','fffcdf'],slicePear:['99b049','fff4cb','fffdde'],sliceToast:['b57742','ffe6b8','fffad7']})[k]
@@ -1972,7 +2165,7 @@ function tintScene(ms,s,state=roomLight(ms,s)){
  }
 }
 
-const fridgeSlots=[['solid',120,207],['veg',174,207],['loaf',228,207],['fruit',142,259],['liquid',211,259]]
+const fridgeSlots=[['solid',120,207],['veg',174,207],['loaf',228,207],['fruit',142,259],['liquid',211,259],['lettuce',319,127],['cheese',319,186],['bacon',319,246]]
 function fridgeTray(g){return g.tray?[215,334]:[176,142]}
 function insideMold(g,x,y){
  // Match the inner lip, including the dip between the ears.
@@ -2021,13 +2214,13 @@ function openFridge(x,y,g,m,t){
  let n=rng(82);for(let i=0;i<g.elapsed/3100;i++){let x=round(114+n()*120),y=round(96+n()*43);if(abs(x-176)>36)star(x,y,i%2+1,white)}
  }
  }else if(g.stage==='live'){
- // Four fresh foods and a drink. A second silhouette shows bonus stock.
+ // Three door compartments leave the top shelf free for the pet.
  for(let [n,x,y] of fridgeSlots){
   const food=g.stock[n]
   if(!food||g.layout[n]||m.held===n)continue
   const more=min(2,g.extra[n]?.length||0)
   shadow(x,y+1,17,4,'679e94',.26)
-  for(let i=more;i>=0;i--) snack(x+4*i,y-4*i,food,1.5,t)
+  for(let i=more;i>=0;i--) snack(x+3*i,y-3*i,food,x>280?1.4:1.5,t)
  }
  if(m.hidden){shadow(174,141,35,6);jelly(174,141,m.appearance,1.85)}
  }
@@ -3120,6 +3313,7 @@ function particles(){
  else star(x,y,max(1,p.size*(1-v)),p.size===2?'ffe78e':white)
  }
  peaceHeart()
+ breakfastStars()
 }
 // Hold until the name bubble appears.
 const TAG_HOLD=5000, TAG_LINGER=3000
@@ -3700,14 +3894,77 @@ function moveSeat(){
   else g.layout[k]=[x,y]
  }
 }
+// A stack stays one portion all the way from the board to the plate.
+// Sources are consumed only after the proposed drop has been accepted.
+function boardDrop(k,x,y){
+ const base=boardKey(),[a,b]=loc('board')
+ if(!base||base===k||!(boardFace(x,y)||abs(x-a)<=13&&y>=b-20&&y<=b))return false
+ const next=breakfastJoin(kind(base),kind(k))
+ if(!next){
+  if(fromDish(k))room.mealAt=t+3000
+  carry=null;sound('tap')
+  return true
+ }
+ const pos=pointOf(base).slice()
+ getFood(k)
+ if(baskets.includes(base)){
+  getFood(base)
+  parcel(g,next,...pos,'board')
+ }else g.foods[base]=next
+ flare(a,b-8,'twinkle',4);sound('plop');save(g)
+ return true
+}
+function peelLayer(k,food){
+ const layers=food.split('+'),top=layers.pop()
+ const [x,y]=loc('board')
+ const spot=moveSpot('fried',x-28,y+9,{target:'counter'})||moveSpot('fried',220,257,{beside:true})
+ if(!spot||spot[2]==='board'){
+  carry=null;return false
+ }
+ parcel(g,top,...spot)
+ g.foods[k]=layers.join('+')
+ sound('plop')
+ return true
+}
+function breakfastFeedback(food){
+ const layers=food.split('+')
+ const sandwich=layers.length>=3&&['toast','grilled'].includes(layers.at(-1))
+ if(!sandwich&&layers.length===1&&!['scramble','eggToast','frenchToast','breadPudding','custard','soup','pizza','baconEgg'].includes(food))return
+ // Eating already triggered the normal hop. Only add visual feedback.
+ if(!tuckedIn()&&!listening())pet.smile=max(pet.smile,t+1650)
+ if(sandwich)room.heart={generation:g.generation,start:null}
+ const tasted=g.tasted??=[]
+ if(!tasted.includes(food)){
+  if(tasted.length>=128)tasted.shift()
+  tasted.push(food)
+  room.firstBite=t+1750
+  flare(pet.x,pet.y-22,'twinkle',8)
+ }
+}
+
+function breakfastStars(){
+ if(!(room.firstBite>t)||!live()||pet.hidden||panel||away||g.refuses||ill(g,now))return
+ const u=1-(room.firstBite-t)/1750
+ for(const [dx,dy,phase] of [[-25,30,0],[24,38,2],[-13,49,4],[29,18,1]]){
+  const x=round(pet.x+dx*(.75+u*.55)),y=round(pet.y-dy-13*u)
+  const size=round((3.5+sin(u*11+phase))*min(1,u*6,(1-u)*4))
+  if(size<2)continue
+  star(x,y,size+1,'ce832a');star(x,y,size,'ffda44')
+  star(x,y,size-2,'ffffc7')
+ }
+}
+
 function cutAt(x,y){
  const k=boardKey()
  if(!k||(!boardFace(x,y)&&dist(x,y,...off('board',201,138))>15))return false
  const food=kind(k)
- if(!cuts[food])return false
- const next=cuts[food]
- if(baskets.includes(k))g.stock[k]=next
- else g.foods[k]=next
+ if(food.includes('+')){
+  if(!peelLayer(k,food))return true
+ }else{
+  const next=cuts[food];if(!next)return false
+  if(baskets.includes(k))g.stock[k]=next
+  else g.foods[k]=next
+ }
  // Leave the paring knife flat on the outer edge of the board.
  const edge=moveSpot('knife',...loc('board'))
  if(edge)flatLayout('knife',...edge)
@@ -4190,6 +4447,7 @@ function mouth(food,served){
  }else if(!listening()){pet.at='rest';pet.move=null;happy()}
  // Only a consumed meal from a real plate counts. Placing or lifting it does not.
  if(served&&makePeace(g))celebratePeace()
+ else if(!g.refuses&&!ill(g,now))breakfastFeedback(food)
  save(g)
 }
 function feed(k){
@@ -4378,15 +4636,15 @@ function dishDrop(which,x,y,onPet,target){
  save(g)
 }
 function cook(k){
- const a=kind(k),raw=uncut[a]||a
- if(!edible(k)||!panMenu[raw]||g.pan||g.layout.pan||g.heatAt||!live())return false
+ const a=kind(k)
+ if(!edible(k)||!breakfastCook(a,'pan')||g.pan||g.layout.pan||g.heatAt||!live())return false
  g.pan=getFood(k);g.fry=now+(uncut[a]?2800:recipeTime.fry);hot(true);room.steam=t;save(g);return true
 }
 function bake(k){
  const raw=kind(k)
- if(!edible(k)||!ovenMenu[uncut[raw]||raw]||g.oven||!live())return false
+ if(!edible(k)||!breakfastCook(raw,'oven')||g.oven||!live())return false
  const ingredient=getFood(k)
- g.oven=uncut[ingredient]||ingredient;g.bake=now+recipeTime.bake;g.ovenOpen=false;carry=null;sound('shut');save(g);return true
+ g.oven=ingredient;g.bake=now+recipeTime.bake;g.ovenOpen=false;carry=null;sound('shut');save(g);return true
 }
 function ovenTap(){
  g.ovenOpen=!g.ovenOpen
@@ -4518,6 +4776,7 @@ function putDown(k,x,y,fly=false,gesture=null){
  if(k==='letter'){if(availableLetter()){show('seal');sound('rustle')}return}
  if(edible(k)){
   if(!kind(k)||cartonDock(k,x,y))return
+  if(boardDrop(k,x,y))return
   const dish=dishAt(x,y)
   if(dish&&serve(k,dish))return
   // An occupied or original plate cannot accept a second portion.
@@ -4526,11 +4785,14 @@ function putDown(k,x,y,fly=false,gesture=null){
   if(['skillet','pan','oven'].includes(target)){
    const ok=target==='oven'?bake(k):cook(k)
    if(ok)return
+   if(kind(k).includes('+')){
+    carry=null;sound('tap');return
+   }
   }
   if(target==='fridge'&&baskets.includes(k)&&y>166){dropLayout(k);carry=null;sound('dish');save(g);return}
   let spot=moveSpot(k,x,y,{target})
   if(spot){
-   if(fromDish(k)||['fried','baked'].includes(k))parcel(g,getFood(k),...spot)
+   if(fromDish(k)||['fried','baked'].includes(k)||k==='loaf'&&g.extra[k]?.length)parcel(g,getFood(k),...spot)
    else flatLayout(k,...spot)
   }
   if(!spot&&fromDish(k))room.mealAt=t+3000
