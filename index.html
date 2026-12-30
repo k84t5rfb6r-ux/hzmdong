@@ -1613,9 +1613,12 @@ function sketchpad(s){
  if(subject){
   const rows=round(23*cap(s.canvas.progress)), save=[]
   const from=round(x+ox-15),base=round(y+oy-18)
-  for(let j=rows;j<24;j++)save.push(pixels.slice((base+j)*W+from,(base+j)*W+from+31))
+  // The dragged book can extend past any edge of the canvas.
+  const left=max(0,from),right=min(W,from+31)
+  const top=max(0,base+rows),bottom=min(H,base+24)
+  if(left<right)for(let j=top;j<bottom;j++)save.push(pixels.slice(j*W+left,j*W+right))
   miniArt(subject,x,y+2)
-  for(let j=rows;j<24;j++)pixels.set(save[j-rows],(base+j)*W+from)
+  for(let j=0;j<save.length;j++)pixels.set(save[j],(top+j)*W+left)
  }
  if(!active)littlePencil(x-16,y+5,x-21,y-13)
 }
